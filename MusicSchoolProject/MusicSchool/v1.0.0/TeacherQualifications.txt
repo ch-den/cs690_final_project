@@ -1,0 +1,38 @@
+[
+  {
+    "TeacherId": 1,
+    "SubjectId": 1
+  },
+  {
+    "TeacherId": 2,
+    "SubjectId": 2
+  },
+  {
+    "TeacherId": 3,
+    "SubjectId": 3
+  },
+  {
+    "TeacherId": 4,
+    "SubjectId": 1
+  },
+  {
+    "TeacherId": 5,
+    "SubjectId": 2
+  },
+  {
+    "TeacherId": 5,
+    "SubjectId": 1
+  },
+  {
+    "TeacherId": 6,
+    "SubjectId": 3
+  },
+  {
+    "TeacherId": 7,
+    "SubjectId": 1
+  },
+  {
+    "TeacherId": 7,
+    "SubjectId": 2
+  }
+]

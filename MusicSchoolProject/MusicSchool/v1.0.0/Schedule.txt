@@ -1,0 +1,38 @@
+[
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 0,
+    "StudentId": 1,
+    "SubjectId": 1,
+    "TeacherId": 1,
+    "RoomId": 1,
+    "LessonStatus": 2
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 1,
+    "StudentId": 1,
+    "SubjectId": 1,
+    "TeacherId": 1,
+    "RoomId": 1,
+    "LessonStatus": 0
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 2,
+    "StudentId": 1,
+    "SubjectId": 1,
+    "TeacherId": 1,
+    "RoomId": 1,
+    "LessonStatus": 0
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 4,
+    "StudentId": 2,
+    "SubjectId": 2,
+    "TeacherId": 2,
+    "RoomId": 1,
+    "LessonStatus": 2
+  }
+]
