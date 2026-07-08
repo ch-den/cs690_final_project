@@ -42,8 +42,7 @@ public class Schedule{
     }
     public bool HasStudentLesson(DateOnly date, TimeSlot slot, int studentId){
         foreach (var lesson in Lessons){
-            if (lesson.Date == date && lesson.TimeSlot == slot && lesson.LessonStatus == LessonStatus.schedulled &&lesson.StudentId == studentId)
-            {
+            if (lesson.Date == date && lesson.TimeSlot == slot && lesson.LessonStatus == LessonStatus.schedulled &&lesson.StudentId == studentId){
                 return true;
             }
         }
@@ -65,5 +64,14 @@ public class Schedule{
             }
         }
         return null;
+    }
+    public void AddNewOne(DateOnly date, TimeSlot timeSlot, int studentId, int subjectId, int teacherId, int roomId){
+        var newLesson = new ScheduledLesson(date, timeSlot, studentId, subjectId, teacherId, roomId, LessonStatus.schedulled);
+        Lessons.Add(newLesson);
+        SaveLessons();
+    }
+    public void ChangeStatusToCancelledAbsentTeacher(ScheduledLesson scheduledLesson){
+        scheduledLesson.LessonStatus = LessonStatus.cancelledTeacherAbsent;
+        SaveLessons();
     }
 }

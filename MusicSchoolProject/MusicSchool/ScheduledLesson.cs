@@ -16,7 +16,4 @@ public class ScheduledLesson{
         RoomId = roomId;
         LessonStatus = lessonStatus;
     }
-    public void ChangesStatus(LessonStatus lessonStatus){
-        LessonStatus = lessonStatus;
-    }
 }

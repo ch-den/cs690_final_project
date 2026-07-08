@@ -21,5 +21,20 @@ public class Cashier{
         string jsonString = JsonSerializer.Serialize(PaymentTable, options);
         File.WriteAllText(_paymentTableFileName, jsonString);
     }    
-    
+    public bool IsAlreadyPaid(int studentId, int month, int year){
+        bool isAlreadyPaid = false;
+        foreach (var studentPaymentRecord in PaymentTable){
+            if(studentPaymentRecord.StudentId == studentId &&
+            studentPaymentRecord.Month == month &&
+            studentPaymentRecord.Year == year){
+                isAlreadyPaid = true;
+            }
+        }
+        return isAlreadyPaid;
+    }
+    public void RegisterPayment(int studentId, int month, int year){
+        StudentPaymentRecord newStudentPaymentRecord = new StudentPaymentRecord(studentId, month, year);
+        PaymentTable.Add(newStudentPaymentRecord);
+        SavePaymentTable();
+    }
 }

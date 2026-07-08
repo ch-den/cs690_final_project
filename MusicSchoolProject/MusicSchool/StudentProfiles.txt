@@ -1,0 +1,8 @@
+[
+  {
+    "StudentId": 1,
+    "SubjectId": 1,
+    "CurrentLevel": 3,
+    "Progress": 0
+  }
+]

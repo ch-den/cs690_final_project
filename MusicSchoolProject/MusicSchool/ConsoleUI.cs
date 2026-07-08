@@ -10,13 +10,12 @@ public class ConsoleUI{
                 new SelectionPrompt<string>()
                     .Title("Please select mode")
                     .AddChoices(new[] {
-                        "Manager","Exit"
-                        //"Manager","Teacher","Exit"
+                        "Manager","Teacher","Exit"
                     }));
         if(roleMenu == "Manager") {
             ShowManagerMenu();
         }else if (roleMenu == "Teacher"){
-
+            ShowTeacherMenu();
         }else if (roleMenu == "Exit") {
             return;
         }
@@ -27,13 +26,19 @@ public class ConsoleUI{
                     new SelectionPrompt<string>()
                         .Title("Please select action")
                         .AddChoices(new[] {
-                            "Scheduling lessons","Schedule report", 
+                            "Scheduling lessons","Schedule report", "Set the student's initial level","Enter payment","Promote student",
                             "Set teacher working time", "Adjust teacher working time","Exit"
                         }));
                 if (managerMainMenu == "Scheduling lessons"){
                     ScheduleLesson();
                 }else if (managerMainMenu == "Schedule report"){
                     ScheduleReport();
+                }else if (managerMainMenu == "Set the student's initial level"){
+                    SetTheStudentsInitialLevel(); 
+                }else if (managerMainMenu == "Enter payment"){
+                    EnterPayment();     
+                }else if (managerMainMenu == "Promote student"){
+                    PromoteStudent();       
                 }else if (managerMainMenu == "Set teacher working time"){
                     SetTeacherWorkingTime();
                 }else if (managerMainMenu == "Adjust teacher working time"){
@@ -43,8 +48,52 @@ public class ConsoleUI{
                 }
         }
     }
+    private void ShowTeacherMenu(){
+        while(true){
+            var managerTeacherMenu = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("Please select action")
+                        .AddChoices(new[] {
+                            "Adjust student progress","Checking payment status", 
+                            "Cancel scheduled lesson","Exit"
+                        }));
+            if (managerTeacherMenu == "Adjust student progress"){
+                AdjustStudentProgress();
+            }else if (managerTeacherMenu == "Checking payment status"){
+
+            }else if (managerTeacherMenu == "Cancel scheduled lesson"){
+
+            }else if (managerTeacherMenu == "Exit"){
+                return;
+            }
+        }
+    }
+    private void AdjustStudentProgress(){
+        AnsiConsole.MarkupLine($"Adjust student progress");
+        Student selectedStudent = SelectStudent();
+        AnsiConsole.MarkupLine($"Selected student: {selectedStudent.Name}");
+        Subject selectedSubject = SelectSubject();
+        AnsiConsole.MarkupLine($"Selected subject: {selectedSubject.Name}");
+        bool isInitialLevelSet = _dataManager.StudentProfiles.IsInitialLevelSet(selectedStudent.Id, selectedSubject.Id);
+        if (!isInitialLevelSet){
+            AnsiConsole.MarkupLine($"A level for {selectedSubject.Name} is not assigned.");
+            AnsiConsole.MarkupLine($"First, set a initial level for {selectedSubject.Name}.Then you will be able to change progress");
+            return;
+        }
+        int progress = EnterProgress();
+        AnsiConsole.MarkupLine($"Progress: {progress}");
+        List<string> options = new List<string>();
+        options.Add("Save");
+        options.Add("Exit without saving");
+        string selectedAction = SelectSaveOrExit("Choose action", options);
+        if (selectedAction == "Save"){
+            _dataManager.StudentProfiles.UpdateProgress(selectedStudent.Id, selectedSubject.Id, progress);
+
+        }
+
+    }
     
-    private Student? SelectStudent(){
+    private Student? SelectStudentOrAddNewOne(){
         var menuStudent = _dataManager.StudentManager.Students
                         .OrderBy(student => student.Name)
                         .Select(student => new StudentMenuUI(student))
@@ -114,9 +163,7 @@ public class ConsoleUI{
                 .Title("Do you want to save this lesson?")
                 .AddChoices(new[] { "Confirm and book", "Discard and exit" }));
         if (action == "Confirm and book"){
-            var newLesson = new ScheduledLesson(date,selectedRow.TimeSlot, student.Id, subject.Id, selectedTeacher.Id, selectedRow.Room.Id, LessonStatus.schedulled);
-            _dataManager.Lessons.Lessons.Add(newLesson);
-            _dataManager.Lessons.SaveLessons();
+            _dataManager.Lessons.AddNewOne(date,selectedRow.TimeSlot, student.Id, subject.Id, selectedTeacher.Id, selectedRow.Room.Id);
             AnsiConsole.MarkupLine("Successfully booked!");
         }
         else{
@@ -125,7 +172,7 @@ public class ConsoleUI{
     }
     private void ScheduleLesson(){
         AnsiConsole.MarkupLine("Schedulling lesson");
-        Student? selectedStudent = SelectStudent();
+        Student? selectedStudent = SelectStudentOrAddNewOne();
         if (selectedStudent == null) {
         return; 
         }
@@ -166,9 +213,7 @@ public class ConsoleUI{
         if (isDuplicate){
             AnsiConsole.MarkupLine("This teacher is already scheduled for this time slot!");
         }else{
-            var newTeacherScheduleRecord = new TeacherScheduleRecord(selectedDate, selectedSlot, selectedTeacher.Id, true);
-            _dataManager.ScheduleTable.scheduleTable.Add(newTeacherScheduleRecord);
-            _dataManager.ScheduleTable.SaveScheduleTable();
+            _dataManager.ScheduleTable.AddNewOne(selectedDate, selectedSlot, selectedTeacher.Id);
             AnsiConsole.MarkupLine("Teacher working time successfully saved!");
         }
     }
@@ -261,13 +306,141 @@ public class ConsoleUI{
             AnsiConsole.MarkupLine("Changes discarded");
             return;
         }    
-        selectedTeacherScheduledRecord.MarkIsNotWorked();
-        _dataManager.ScheduleTable.SaveScheduleTable();
+        _dataManager.ScheduleTable.MarkIsNotWorked(selectedTeacherScheduledRecord);
         ScheduledLesson? lessonForTeacher = _dataManager.Lessons.GetLessonForTeacher(selectedDate,selectedTeacher.Id,selectedTeacherScheduledRecord.TimeSlot);      
         if (lessonForTeacher != null){
-            lessonForTeacher.ChangesStatus(LessonStatus.cancelledTeacherAbsent);
-            _dataManager.Lessons.SaveLessons();
+            _dataManager.Lessons.ChangeStatusToCancelledAbsentTeacher(lessonForTeacher);
         }
         AnsiConsole.MarkupLine($"The selected changes have been made successfully.");
+    }
+    private Student SelectStudent(){
+        var menuSubject = _dataManager.StudentManager.Students.OrderBy(student => student.Name).ToList();
+        return AnsiConsole.Prompt(
+                    new SelectionPrompt<Student>()
+                        .Title("Choose a student:")
+                        .UseConverter(s => s.Name)
+                        .AddChoices(menuSubject));
+    }
+    private int EnterProgress(){
+        return AnsiConsole.Prompt(
+            new TextPrompt<int>("Enter progress (0-100):")
+            .ValidationErrorMessage("Please type a number from 0 to 100")
+            .Validate(value => value switch{
+            < 0 => ValidationResult.Error("[red]Progress can't be less then 0[/]"),
+            > 100 => ValidationResult.Error("[red]Progress can't be more 100[/]"),
+            _ => ValidationResult.Success(),
+        }));
+    }
+    private string SelectSaveOrExit(string title, List<string> options){
+        return AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title(title)
+                .AddChoices(options));
+    }public void SetTheStudentsInitialLevel(){
+        AnsiConsole.MarkupLine($"Set the student's initial level");
+        Student selectedStudent = SelectStudent();
+        AnsiConsole.MarkupLine($"Selected student: {selectedStudent.Name}");
+        Subject selectedSubject = SelectSubject();
+        AnsiConsole.MarkupLine($"Selected subject: {selectedSubject.Name}");
+        bool isInitialLevelSet = _dataManager.StudentProfiles.IsInitialLevelSet(selectedStudent.Id, selectedSubject.Id);
+        if (isInitialLevelSet){
+            AnsiConsole.MarkupLine($"Can't be set the student's initial level");
+            AnsiConsole.MarkupLine($"The student's initial level has already been set");
+            return;
+        }
+        AcademicLevel selectedAcademicLevel = SelectAcademicLevel();
+        AnsiConsole.MarkupLine($"Selected academic level: {selectedAcademicLevel.ToString()}");
+        List<string> options = new List<string>();
+        options.Add("Save");
+        options.Add("Exit without saving");
+        string selectedAction = SelectSaveOrExit("Choose action", options);
+        if (selectedAction == "Save"){
+            _dataManager.StudentProfiles.SetInitialAcademicLevel(selectedStudent.Id, selectedSubject.Id,selectedAcademicLevel);
+        }
+    }
+    public AcademicLevel SelectAcademicLevel(){
+        var academicLevels = (AcademicLevel[])Enum.GetValues(typeof(AcademicLevel));
+        return AnsiConsole.Prompt(
+            new SelectionPrompt<AcademicLevel>()
+                .Title("Choose an academic level:")
+                .UseConverter(al => al.ToString())
+                .AddChoices(academicLevels));
+    }
+    public void PromoteStudent(){
+        AnsiConsole.MarkupLine($"Promote student");
+        Student selectedStudent = SelectStudent();
+        AnsiConsole.MarkupLine($"Selected student: {selectedStudent.Name}");
+        Subject selectedSubject = SelectSubject();
+        AnsiConsole.MarkupLine($"Selected subject: {selectedSubject.Name}");
+        bool isInitialLevelSet = _dataManager.StudentProfiles.IsInitialLevelSet(selectedStudent.Id, selectedSubject.Id);
+        if (!isInitialLevelSet){
+            AnsiConsole.MarkupLine($"Can't be promoted");
+            AnsiConsole.MarkupLine($"The student has not been assigned initial level yet");
+            return;
+        }
+        bool hasStudentMaximumAcademicLevel = _dataManager.StudentProfiles.HasMaximumAcademicLevel(selectedStudent.Id, selectedSubject.Id);
+        if(hasStudentMaximumAcademicLevel){
+            AnsiConsole.MarkupLine($"Can't be promoted");
+            AnsiConsole.MarkupLine($"The student already has maximum academic level");
+            return;
+        }
+        int getCurrentLevelProgress = _dataManager.StudentProfiles.GetCurrentLevelProgress(selectedStudent.Id, selectedSubject.Id);
+        if (getCurrentLevelProgress < 100){
+            AnsiConsole.MarkupLine($"Can't be promoted");
+            AnsiConsole.MarkupLine($"The progress of current academic level is less than 100%");
+            return;
+        }
+        List<string> options = new List<string>();
+        options.Add("Save");
+        options.Add("Exit without saving");
+        string selectedAction = SelectSaveOrExit("Choose action", options);
+        if (selectedAction == "Save"){
+            _dataManager.StudentProfiles.PromoteStudent(selectedStudent.Id, selectedSubject.Id);
+        }
+    }
+    public void EnterPayment(){
+        AnsiConsole.MarkupLine($"Enter payment");
+        Student selectedStudent = SelectStudent();
+        AnsiConsole.MarkupLine($"Selected student: {selectedStudent.Name}");
+        int selectedMonth = EnterMonth();
+        AnsiConsole.MarkupLine($"Selected month: {selectedMonth}");
+        int selectedYear = EnterYear();
+        AnsiConsole.MarkupLine($"Selected year: {selectedYear}");
+        bool isAlreadyPaid = _dataManager.Cashier.IsAlreadyPaid(selectedStudent.Id, selectedMonth, selectedYear);
+        if (isAlreadyPaid){
+            AnsiConsole.MarkupLine($"Payment in selected period is already paid");
+            AnsiConsole.Prompt(
+        new SelectionPrompt<string>()
+            .Title("Navigation:")
+            .AddChoices(new[] { "Back to main menu" }));
+            return;
+        } 
+        List<string> options = new List<string>();
+        options.Add("Save");
+        options.Add("Exit without saving");
+        string selectedAction = SelectSaveOrExit("Choose action", options);
+        if (selectedAction == "Save"){
+            _dataManager.Cashier.RegisterPayment(selectedStudent.Id, selectedMonth, selectedYear);
+        }
+    }
+    private int EnterMonth(){
+        return AnsiConsole.Prompt(
+            new TextPrompt<int>("Enter month (1-12):")
+            .ValidationErrorMessage("Please type a number from 1 to 12")
+            .Validate(value => value switch{
+            < 1 => ValidationResult.Error("[red]Month can't be less then 1[/]"),
+            > 12 => ValidationResult.Error("[red]Month can't be more 12[/]"),
+            _ => ValidationResult.Success(),
+        }));
+    }
+    private int EnterYear(){
+        return AnsiConsole.Prompt(
+            new TextPrompt<int>("Enter year (2026-2099):")
+            .ValidationErrorMessage("Please type a number from 2026 to 2099")
+            .Validate(value => value switch{
+            < 2026 => ValidationResult.Error("[red]Year can't be less then 2026[/]"),
+            > 2099 => ValidationResult.Error("[red]Year can't be more 2099[/]"),
+            _ => ValidationResult.Success(),
+        }));
     }
 }

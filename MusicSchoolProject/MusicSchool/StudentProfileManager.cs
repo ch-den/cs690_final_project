@@ -21,4 +21,62 @@ public class StudentProfileManager{
         string jsonString = JsonSerializer.Serialize(StudentProfiles, options);
         File.WriteAllText(_studentProfilesFileName, jsonString);
     }
+    public void UpdateProgress(int studentId, int subjectId, int newProgress){
+        foreach(var studentSubjectProfile in StudentProfiles){
+            if(studentSubjectProfile.StudentId == studentId &&
+            studentSubjectProfile.SubjectId == subjectId){
+                studentSubjectProfile.Progress = newProgress;
+                SaveStudentProfiles();
+            }
+        }
+    }
+    public bool IsInitialLevelSet(int studentId, int subjectId){
+        bool isInitialLevelSet = false;
+        foreach(var studentSubjectProfile in StudentProfiles){
+            if(studentSubjectProfile.StudentId == studentId &&
+            studentSubjectProfile.SubjectId == subjectId){
+                isInitialLevelSet = true;
+            }
+        }
+        return isInitialLevelSet;
+    }
+    public void SetInitialAcademicLevel(int studentId, int subjectId, AcademicLevel academicLevel){
+        StudentSubjectProfile newStudentSubjectProfile = new StudentSubjectProfile(studentId, subjectId, academicLevel, 0);
+        StudentProfiles.Add(newStudentSubjectProfile);
+        SaveStudentProfiles();
+    }
+    public bool HasMaximumAcademicLevel(int studentId,int subjectId){
+        bool hasStudentMaximumAcademicLevel = false;
+        foreach(var studentSubjectProfile in StudentProfiles){
+            if (studentSubjectProfile.StudentId == studentId &&
+            studentSubjectProfile.SubjectId == subjectId &&
+            studentSubjectProfile.CurrentLevel == AcademicLevel.diploma){
+                hasStudentMaximumAcademicLevel = true;
+            }
+        }
+        return hasStudentMaximumAcademicLevel;
+
+    }
+    public int GetCurrentLevelProgress(int studentId,int subjectId){
+        int currectLevelProgress = 0;
+        foreach(var studentSubjectProfile in StudentProfiles){
+            if (studentSubjectProfile.StudentId == studentId &&
+            studentSubjectProfile.SubjectId == subjectId){
+               currectLevelProgress = studentSubjectProfile.Progress;
+            }
+        }
+        return currectLevelProgress;
+
+    }
+    public void PromoteStudent(int studentId,int subjectId){
+        foreach(var studentSubjectProfile in StudentProfiles){
+            if (studentSubjectProfile.StudentId == studentId &&
+            studentSubjectProfile.SubjectId == subjectId){
+                studentSubjectProfile.CurrentLevel = studentSubjectProfile.CurrentLevel + 1;
+                studentSubjectProfile.Progress = 0;
+                SaveStudentProfiles();
+            }
+        }
+
+    }
 }

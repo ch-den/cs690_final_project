@@ -10,7 +10,4 @@ public class TeacherScheduleRecord{
         TeacherId = teacherId;
         IsWorked = isWorked;
     }
-    public void MarkIsNotWorked (){
-        IsWorked = false;
-    }
 }

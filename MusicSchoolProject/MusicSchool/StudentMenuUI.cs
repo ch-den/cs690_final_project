@@ -1,7 +1,6 @@
 namespace MusicSchool;
 
-public class StudentMenuUI
-{
+public class StudentMenuUI{
     public Student? Student { get; }
     public bool IsCreationTrigger { get; }
     public string DisplayText { get; }

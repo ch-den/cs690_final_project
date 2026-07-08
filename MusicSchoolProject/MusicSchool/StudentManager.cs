@@ -33,8 +33,7 @@ public class StudentManager{
             return 1;
         }
         int maxId = 0;
-        foreach (var student in Students)
-        {
+        foreach (var student in Students){
             if (student.Id > maxId){
                 maxId = student.Id;
             }

@@ -9,13 +9,13 @@
     "Date": "2026-06-30",
     "TimeSlot": 1,
     "TeacherId": 1,
-    "IsWorked": true
+    "IsWorked": false
   },
   {
     "Date": "2026-06-30",
     "TimeSlot": 2,
     "TeacherId": 1,
-    "IsWorked": true
+    "IsWorked": false
   },
   {
     "Date": "2026-06-30",
@@ -51,6 +51,30 @@
     "Date": "2026-06-30",
     "TimeSlot": 2,
     "TeacherId": 2,
+    "IsWorked": true
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 7,
+    "TeacherId": 1,
+    "IsWorked": true
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 3,
+    "TeacherId": 7,
+    "IsWorked": true
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 8,
+    "TeacherId": 1,
+    "IsWorked": true
+  },
+  {
+    "Date": "2026-06-30",
+    "TimeSlot": 12,
+    "TeacherId": 1,
     "IsWorked": true
   }
 ]
