@@ -37,4 +37,12 @@ public class Cashier{
         PaymentTable.Add(newStudentPaymentRecord);
         SavePaymentTable();
     }
+    public StudentStatus GetStudentPaymentStatus(int studentId,DateOnly date){
+        bool isAlreadyPaid = IsAlreadyPaid(studentId, date.Month, date.Year);
+        if(isAlreadyPaid){
+            return StudentStatus.current;
+        } else {
+            return StudentStatus.pendingPayment;
+        }
+    }
 }

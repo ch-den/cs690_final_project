@@ -72,4 +72,16 @@ public class DataManager{
         }
         return tableRows;
     }
+    public List<int> GetStudentIdsForNonPaymentReport(int month, int year){
+        List<int> studentIdsForNonPaymentReport = new List<int>();
+        List<int> studentIdsWhoHaveScheduledLessons = Lessons.GetStudentIdsWhoHaveScheduledLessons(month,year);
+        foreach(var studentId in studentIdsWhoHaveScheduledLessons){
+            bool isAlreadyPaid = Cashier.IsAlreadyPaid(studentId, month, year);
+            if(!isAlreadyPaid){
+                studentIdsForNonPaymentReport.Add(studentId);
+            }
+        }
+        return studentIdsForNonPaymentReport;
+    }
+    
 }

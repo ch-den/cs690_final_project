@@ -6,7 +6,7 @@
     "SubjectId": 1,
     "TeacherId": 1,
     "RoomId": 1,
-    "LessonStatus": 2
+    "LessonStatus": 1
   },
   {
     "Date": "2026-06-30",
@@ -15,7 +15,7 @@
     "SubjectId": 1,
     "TeacherId": 1,
     "RoomId": 1,
-    "LessonStatus": 2
+    "LessonStatus": 0
   },
   {
     "Date": "2026-06-30",
@@ -33,7 +33,7 @@
     "SubjectId": 2,
     "TeacherId": 2,
     "RoomId": 1,
-    "LessonStatus": 2
+    "LessonStatus": 0
   },
   {
     "Date": "2026-06-30",
@@ -51,6 +51,6 @@
     "SubjectId": 1,
     "TeacherId": 1,
     "RoomId": 1,
-    "LessonStatus": 0
+    "LessonStatus": 1
   }
 ]

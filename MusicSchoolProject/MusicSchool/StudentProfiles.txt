@@ -2,7 +2,19 @@
   {
     "StudentId": 1,
     "SubjectId": 1,
-    "CurrentLevel": 3,
+    "CurrentLevel": 2,
+    "Progress": 0
+  },
+  {
+    "StudentId": 6,
+    "SubjectId": 1,
+    "CurrentLevel": 0,
+    "Progress": 0
+  },
+  {
+    "StudentId": 5,
+    "SubjectId": 1,
+    "CurrentLevel": 0,
     "Progress": 0
   }
 ]

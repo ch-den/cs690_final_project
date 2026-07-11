@@ -26,7 +26,7 @@ public class ConsoleUI{
                     new SelectionPrompt<string>()
                         .Title("Please select action")
                         .AddChoices(new[] {
-                            "Scheduling lessons","Schedule report", "Set the student's initial level","Enter payment","Promote student",
+                            "Scheduling lessons","Schedule report", "Set the student's initial level","Enter payment","Non-payment report","Promote student",
                             "Set teacher working time", "Adjust teacher working time","Exit"
                         }));
                 if (managerMainMenu == "Scheduling lessons"){
@@ -37,6 +37,8 @@ public class ConsoleUI{
                     SetTheStudentsInitialLevel(); 
                 }else if (managerMainMenu == "Enter payment"){
                     EnterPayment();     
+                }else if (managerMainMenu == "Non-payment report"){
+                    GetNonPaymentReport();         
                 }else if (managerMainMenu == "Promote student"){
                     PromoteStudent();       
                 }else if (managerMainMenu == "Set teacher working time"){
@@ -54,14 +56,13 @@ public class ConsoleUI{
                     new SelectionPrompt<string>()
                         .Title("Please select action")
                         .AddChoices(new[] {
-                            "Adjust student progress","Checking payment status", 
-                            "Cancel scheduled lesson","Exit"
+                            "Adjust student progress","Checking payment status and cancel scheduled lesson", 
+                            "Exit"
                         }));
             if (managerTeacherMenu == "Adjust student progress"){
                 AdjustStudentProgress();
-            }else if (managerTeacherMenu == "Checking payment status"){
-
-            }else if (managerTeacherMenu == "Cancel scheduled lesson"){
+            }else if (managerTeacherMenu == "Checking payment status and cancel scheduled lesson"){
+                CheckPaymentStatus();
 
             }else if (managerTeacherMenu == "Exit"){
                 return;
@@ -443,4 +444,87 @@ public class ConsoleUI{
             _ => ValidationResult.Success(),
         }));
     }
+    public void GetNonPaymentReport(){
+        AnsiConsole.MarkupLine("Non-payment report");
+        int selectedMonth = EnterMonth();
+        AnsiConsole.MarkupLine($"Selected month: {selectedMonth}");
+        int selectedYear = EnterYear();
+        AnsiConsole.MarkupLine($"Selected year: {selectedYear}");
+        List<int> studentIdsForNonPaymentReport = _dataManager.GetStudentIdsForNonPaymentReport(selectedMonth,selectedYear);
+        if(studentIdsForNonPaymentReport.Count == 0){
+           AnsiConsole.MarkupLine("All students have paid their tuition fees for selected period");
+           AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+            .Title("Navigation:")
+            .AddChoices(new[] { "Back to main menu" })); 
+            return;
+        }
+        AnsiConsole.MarkupLine("List of students who have lesson but have not paid");
+        foreach(var studentId in studentIdsForNonPaymentReport){
+            AnsiConsole.MarkupLine($"{_dataManager.StudentManager.GetStudentById(studentId).Name}");
+        }
+        AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+            .Title("Navigation:")
+            .AddChoices(new[] { "Back to main menu" })); 
+            return;
+    }
+    public void CheckPaymentStatus(){
+        AnsiConsole.MarkupLine("Checking payment status and cancel scheduled lesson ");
+         Teacher? selectedTeacher = SelectTeacher();
+        if (selectedTeacher == null) return;
+        AnsiConsole.MarkupLine($"Selected teacher: {selectedTeacher.Name}");
+        DateOnly selectedDate = SelectDate();
+        AnsiConsole.MarkupLine($"Selected date: {selectedDate}");
+        List<ScheduledLesson> lessonsForTeacher = _dataManager.Lessons.GetLessonsForTeacher(selectedDate,selectedTeacher.Id);
+        if(lessonsForTeacher.Count == 0){
+            AnsiConsole.MarkupLine("There are no scheduled lesson on {selectedDate} for {selectedTeacher.Name} ");
+            AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+            .Title("Navigation:")
+            .AddChoices(new[] { "Back to main menu" })); 
+            return;
+        }
+        ScheduledLesson? selectedLesson = SelectLessonOrExit(lessonsForTeacher);
+        if(selectedLesson == null){
+            return;
+        }
+        _dataManager.Lessons.ChangeStatusToCancelledNoPaymentDue(selectedLesson);
+        AnsiConsole.MarkupLine("The selected lesson has been cancelled");
+        AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+            .Title("Navigation:")
+            .AddChoices(new[] { "Back to main menu" })); 
+            return;
+
+
+    }
+    private ScheduledLesson? SelectLessonOrExit(List<ScheduledLesson> lessons){
+        var menuLesson = lessons
+                        .OrderBy(lesson => lesson.TimeSlot)
+                        .Select(lesson => new LessonMenuUI(lesson))
+                        .ToList();
+        menuLesson.Add(new LessonMenuUI("Exit"));
+        var selectedMenuLesson = AnsiConsole.Prompt(
+                    new SelectionPrompt<LessonMenuUI>()
+                        .Title("Choose a lesson for cancellation or choose 'Exit' to return 'Teacher menu':")
+                        .UseConverter(item => 
+                        {
+                            if (item.DisplayText == "Exit" || item.Lesson == null)
+                            {
+                                return "Exit";
+                            }
+                            var lesson = item.Lesson;
+                            var student = _dataManager.StudentManager.GetStudentById(lesson.StudentId);
+                            var status = _dataManager.Cashier.GetStudentPaymentStatus(lesson.StudentId, lesson.Date); 
+
+                            return $"{lesson.TimeSlot.ToTimeString()} {student.Name} {status}";
+                        })
+                        .AddChoices(menuLesson));
+        if (selectedMenuLesson.DisplayText == "Exit"){
+            return null; 
+        }
+        return selectedMenuLesson.Lesson;
+    }
+
 }

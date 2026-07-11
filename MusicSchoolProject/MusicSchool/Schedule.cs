@@ -74,4 +74,28 @@ public class Schedule{
         scheduledLesson.LessonStatus = LessonStatus.cancelledTeacherAbsent;
         SaveLessons();
     }
+    public List<ScheduledLesson> GetLessonsForTeacher(DateOnly date, int teacherId){
+        List<ScheduledLesson> lessonsForTeacher = new List<ScheduledLesson>();
+        foreach(var lesson in Lessons){
+            if(lesson.Date == date && lesson.TeacherId == teacherId){
+                lessonsForTeacher.Add(lesson);
+            }
+        }
+        return lessonsForTeacher;
+
+    }
+    public void ChangeStatusToCancelledNoPaymentDue(ScheduledLesson scheduledLesson){
+        scheduledLesson.LessonStatus = LessonStatus.cancelledNoPaymentDue;
+        SaveLessons();
+    }
+    public List<int> GetStudentIdsWhoHaveScheduledLessons(int month, int year){
+        List<int> studentIdsWhoHaveScheduledLessons = new List<int>();
+        foreach(var lesson in Lessons){
+            if(lesson.Date.Month == month && lesson.Date.Year == year){
+                studentIdsWhoHaveScheduledLessons.Add(lesson.StudentId);
+            }   
+        }
+        return studentIdsWhoHaveScheduledLessons;
+    }
 }
+    
